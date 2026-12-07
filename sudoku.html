@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数独小侦探 · 越玩越厉害的数独闯关</title>
+<meta name="description" content="给小朋友的数独游戏：从四宫格一路闯到九宫格，难度一点点升高，配星星奖励、提示和庆祝动画。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2A211C;
+  --paper:#FFF4DF;
+  --paper-2:#FFEAC4;
+  --tomato:#FF5B4A;
+  --sun:#FFC53D;
+  --mint:#2FC79A;
+  --sky:#4E9CFF;
+  --grape:#A374FF;
+  --bubble:#FF8FB1;
+  --line:3px solid var(--ink);
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --shadow-lg:10px 10px 0 var(--ink);
+  --font-display:'ZCOOL KuaiLe','PingFang SC','Hiragino Sans GB',sans-serif;
+  --font-body:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --font-num:'Fredoka','PingFang SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(42,33,28,.13) 1.5px, transparent 0),
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(255,197,61,.35), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 90% 12%, rgba(78,156,255,.22), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(47,199,154,.16), transparent 62%);
+  background-size:26px 26px, 100% 100%, 100% 100%, 100% 100%;
+  min-height:100vh;overflow-x:hidden;line-height:1.65;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.28;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px;position:relative;z-index:2;}
+
+/* ---------- 导航 ---------- */
+nav{
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(8px);
+  background:rgba(255,244,223,.82);border-bottom:var(--line);
+}
+nav .inner{max-width:1080px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px;}
+.logo{font-family:var(--font-display);font-size:21px;display:flex;align-items:center;gap:9px;letter-spacing:1px;}
+.logo .badge{
+  width:36px;height:36px;border:var(--line);border-radius:11px;background:var(--sky);
+  display:grid;place-items:center;font-size:19px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-6deg);
+}
+nav .links{margin-left:auto;display:flex;gap:6px;align-items:center;}
+nav .links a{
+  font-family:var(--font-display);font-size:15px;text-decoration:none;color:var(--ink);
+  padding:6px 14px;border-radius:99px;border:2px solid transparent;transition:.18s;
+}
+nav .links a:hover{border-color:var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);transform:translateY(-1px);}
+@media(max-width:720px){nav .links{display:none;}}
+.home-btn{
+  flex:0 0 auto;width:38px;height:38px;border:var(--line);border-radius:12px;background:var(--mint);
+  display:grid;place-items:center;font-size:18px;text-decoration:none;color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);transition:transform .14s, box-shadow .14s;
+}
+.home-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);}
+.home-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+
+/* ---------- 通用按钮 ---------- */
+.btn{
+  font-family:var(--font-display);font-size:16px;cursor:pointer;
+  padding:12px 26px;border:var(--line);border-radius:99px;background:#fff;color:var(--ink);
+  box-shadow:var(--shadow-sm);transition:transform .14s, box-shadow .14s, background .14s;
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;line-height:1;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow);}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);}
+.btn.primary{background:var(--tomato);color:#fff;}
+.btn.sun{background:var(--sun);}
+.btn.mint{background:var(--mint);color:#fff;}
+.btn.sky{background:var(--sky);color:#fff;}
+.btn.sm{font-size:14px;padding:9px 16px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm);filter:grayscale(.3);}
+
+/* ---------- 头部 ---------- */
+header{padding:40px 0 14px;text-align:center;}
+h1{
+  font-family:var(--font-display);font-weight:400;letter-spacing:2px;
+  font-size:clamp(32px,7vw,58px);line-height:1.15;margin:10px 0 6px;
+}
+h1 .hl{position:relative;display:inline-block;color:var(--tomato);}
+h1 .hl::after{
+  content:"";position:absolute;left:-6px;right:-6px;bottom:6px;height:14px;
+  background:var(--sun);border-radius:99px;z-index:-1;transform:rotate(-1.2deg);
+}
+.sub{font-size:16px;opacity:.8;max-width:560px;margin:10px auto 0;}
+
+/* ---------- 主体布局 ---------- */
+.game{
+  display:grid;grid-template-columns:auto 340px;gap:30px;align-items:start;
+  justify-content:center;margin:26px 0 10px;
+}
+@media(max-width:880px){.game{grid-template-columns:1fr;justify-items:center;gap:22px;}}
+
+/* ---------- 棋盘 ---------- */
+.board-shell{
+  position:relative;padding:16px;background:var(--paper-2);
+  border:var(--line);border-radius:26px;box-shadow:var(--shadow-lg);
+}
+.board{
+  --n:9;--size:min(72vw,470px);
+  width:var(--size);height:var(--size);
+  display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);
+  gap:2px;background:var(--ink);border:3px solid var(--ink);border-radius:12px;overflow:hidden;
+}
+/* 小屏幕上让棋盘算上外框内边距也塞得下，避免横向溢出 */
+@media(max-width:520px){
+  .board{--size:calc(100vw - 78px);}
+  .board-shell{padding:10px;border-radius:20px;}
+}
+.cell{
+  position:relative;background:#fff;display:grid;place-items:center;cursor:pointer;
+  font-family:var(--font-num);font-weight:600;
+  font-size:calc(var(--size)/var(--n)*.56);color:var(--sky);
+  transition:background .12s, color .12s, transform .08s;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+/* 宫格粗线：给每个格子加方向边框 */
+.cell.bt{border-top:2.5px solid var(--ink);}
+.cell.bl{border-left:2.5px solid var(--ink);}
+.cell.given{color:var(--ink);font-weight:700;}
+.cell.note{font-size:calc(var(--size)/var(--n)*.28);color:var(--grape);font-weight:500;letter-spacing:-2px;line-height:1;}
+.cell.sel{background:#FFE9A8;}
+.cell.peer{background:#FFF6D8;}
+.cell.same{background:#D7F3E8;}
+.cell.same.given{color:var(--ink);}
+.cell.bad{background:#FFD2CB;color:var(--tomato)!important;animation:shake .32s;}
+.cell.hintpop{animation:pop .4s;}
+.cell .pulse{position:absolute;inset:2px;border:3px dashed var(--mint);border-radius:6px;opacity:0;pointer-events:none;}
+.cell.just{animation:pop .3s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
+@keyframes pop{0%{transform:scale(.6);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+
+/* 键盘锁：四宫/六宫时隐藏多余格子由 JS 控制 */
+.board.locked .cell{cursor:default;}
+
+/* 飘出的星星 */
+.sparkle{position:fixed;pointer-events:none;font-size:20px;z-index:1200;animation:fly .7s ease-out forwards;}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(120deg);opacity:0;}}
+
+/* ---------- 右侧面板 ---------- */
+.panel{display:flex;flex-direction:column;gap:16px;width:100%;max-width:360px;}
+.card{
+  background:#fff;border:var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow-sm);
+}
+.card h3{font-family:var(--font-display);font-size:18px;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+
+/* 难度选择 */
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.lv{
+  font-family:var(--font-display);font-size:14px;cursor:pointer;text-align:center;
+  border:2px solid var(--ink);border-radius:14px;padding:9px 4px;background:#fff;
+  transition:transform .12s, box-shadow .12s;color:var(--ink);line-height:1.25;
+}
+.lv small{display:block;font-family:var(--font-body);font-size:11px;opacity:.7;font-weight:400;}
+.lv:hover{transform:translateY(-2px);box-shadow:3px 3px 0 var(--ink);}
+.lv.on{background:var(--sun);box-shadow:3px 3px 0 var(--ink);transform:translateY(-1px);}
+.lv.locked{opacity:.5;cursor:not-allowed;}
+.lv.locked:hover{transform:none;box-shadow:none;}
+
+/* 状态条 */
+.stats{display:flex;gap:10px;}
+.stat{
+  flex:1;background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;padding:8px 6px;text-align:center;
+}
+.stat .v{font-family:var(--font-num);font-size:22px;font-weight:700;line-height:1.1;}
+.stat .k{font-size:11px;opacity:.65;}
+
+/* 数字键盘 */
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.numpad.n9{grid-template-columns:repeat(3,1fr);}
+.num{
+  font-family:var(--font-num);font-size:26px;font-weight:600;cursor:pointer;
+  aspect-ratio:1/1;border:2.5px solid var(--ink);border-radius:16px;background:#fff;color:var(--sky);
+  box-shadow:3px 3px 0 var(--ink);transition:transform .1s, box-shadow .1s, background .1s;
+  display:grid;place-items:center;position:relative;
+}
+.num:hover{background:#F0F7FF;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);}
+.num:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+.num.done{opacity:.32;pointer-events:none;background:#EAF2FF;}
+.num.erase{font-size:18px;background:var(--bubble);color:#fff;}
+/* 擦除键单独占满一整行，视觉更稳、手指更好点 */
+.numpad .num.erase{grid-column:1 / -1;aspect-ratio:auto;padding:12px 0;}
+.num .cnt{position:absolute;right:5px;bottom:2px;font-size:11px;font-family:var(--font-body);opacity:.55;font-weight:400;}
+
+/* 工具栏 */
+.tools{display:flex;gap:8px;flex-wrap:wrap;}
+.tool{
+  flex:1;min-width:74px;font-family:var(--font-display);font-size:14px;cursor:pointer;
+  border:2px solid var(--ink);border-radius:14px;padding:10px 6px;background:#fff;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s, box-shadow .12s;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.tool:hover{transform:translateY(-2px);box-shadow:4px 4px 0 var(--ink);}
+.tool .ic{font-size:18px;}
+.tool.on{background:var(--mint);color:#fff;}
+.tool.hint{background:var(--sun);}
+
+/* 进度 */
+.progress{height:16px;background:var(--paper-2);border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:4px;}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sky));transition:width .35s cubic-bezier(.22,1,.36,1);}
+
+.tip{font-size:13px;line-height:1.6;color:var(--ink);opacity:.85;}
+.tip b{color:var(--tomato);}
+
+/* ---------- 胜利弹窗 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:1000;display:none;place-items:center;
+  background:rgba(42,33,28,.45);backdrop-filter:blur(3px);padding:20px;
+}
+.modal.show{display:grid;animation:fadeIn .25s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal .box{
+  background:var(--paper);border:var(--line);border-radius:28px;box-shadow:var(--shadow-lg);
+  padding:32px 30px;text-align:center;max-width:400px;width:100%;position:relative;
+  animation:popIn .4s cubic-bezier(.22,1,.36,1);
+}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .emoji{font-size:64px;line-height:1;animation:bounce 1.2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.modal h2{font-family:var(--font-display);font-size:30px;margin:12px 0 6px;letter-spacing:2px;}
+.modal p{font-size:15px;opacity:.82;margin-bottom:6px;}
+.stars{font-size:40px;letter-spacing:6px;margin:12px 0;filter:drop-shadow(2px 2px 0 rgba(42,33,28,.2));}
+.modal .btns{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
+
+/* 撒花 */
+.confetti{position:fixed;top:-20px;width:11px;height:11px;border-radius:2px;z-index:1100;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9;}}
+
+/* ---------- 说明 / 玩法 ---------- */
+.howto{margin:44px 0 10px;}
+.howto h2{font-family:var(--font-display);font-size:clamp(24px,5vw,34px);letter-spacing:2px;text-align:center;margin-bottom:20px;}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:720px){.rules{grid-template-columns:1fr;}}
+.rule{background:#fff;border:var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow-sm);}
+.rule .n{
+  width:40px;height:40px;border:var(--line);border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-num);font-size:20px;font-weight:700;margin-bottom:10px;
+}
+.rule:nth-child(1) .n{background:var(--tomato);color:#fff;transform:rotate(-5deg);}
+.rule:nth-child(2) .n{background:var(--sun);transform:rotate(4deg);}
+.rule:nth-child(3) .n{background:var(--mint);color:#fff;transform:rotate(-3deg);}
+.rule h4{font-family:var(--font-display);font-size:17px;margin-bottom:4px;}
+.rule p{font-size:13.5px;opacity:.8;}
+
+footer{border-top:var(--line);margin-top:44px;padding:34px 0;text-align:center;background:var(--paper-2);}
+footer .big{font-family:var(--font-display);font-size:clamp(22px,5vw,32px);letter-spacing:2px;}
+footer p{font-size:13px;opacity:.7;margin-top:8px;}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="index.html" class="home-btn" title="返回全部课程">←</a>
+    <div class="logo"><span class="badge">🔍</span>数独小侦探</div>
+    <div class="links">
+      <a href="#play">开始玩</a>
+      <a href="#howto">怎么玩</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap">
+  <h1>数独<span class="hl">小侦探</span></h1>
+  <p class="sub">从 4×4 的小格子出发，一路闯到 9×9 的大数独。每过一关，难度悄悄升一级——用观察和推理，把藏起来的数字一个个找出来！</p>
+</header>
+
+<main class="wrap">
+  <section id="play" class="game">
+    <!-- 棋盘 -->
+    <div class="board-shell">
+      <div class="board" id="board" role="grid" aria-label="数独棋盘"></div>
+    </div>
+
+    <!-- 右侧 -->
+    <div class="panel">
+      <div class="card">
+        <h3>🎯 选个难度</h3>
+        <div class="levels" id="levels"></div>
+      </div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="v" id="stLevel">4×4</div><div class="k">格子</div></div>
+          <div class="stat"><div class="v" id="stFilled">0/16</div><div class="k">已填</div></div>
+          <div class="stat"><div class="v" id="stStars">0</div><div class="k">星星 ⭐</div></div>
+        </div>
+        <div class="progress"><i id="bar"></i></div>
+      </div>
+
+      <div class="card">
+        <h3>✏️ 填数字</h3>
+        <div class="numpad" id="numpad"></div>
+        <div style="margin-top:10px" class="tools">
+          <button class="tool" id="tHint"><span class="ic">💡</span>提示</button>
+          <button class="tool" id="tNote"><span class="ic">✍️</span>做笔记</button>
+          <button class="tool" id="tCheck"><span class="ic">🔎</span>检查</button>
+          <button class="tool" id="tNew"><span class="ic">🔄</span>换一题</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="tip" id="tip">小提示：先找一找哪一行、哪一列、哪个小宫格还<b>只差一个数字</b>，那是最容易下手的地方！</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="howto" class="howto">
+    <h2>数独是怎么玩的呀？</h2>
+    <div class="rules">
+      <div class="rule">
+        <div class="n">1</div>
+        <h4>每行不重复</h4>
+        <p>横着看一整行，里面的数字不能有重复的。</p>
+      </div>
+      <div class="rule">
+        <div class="n">2</div>
+        <h4>每列不重复</h4>
+        <p>竖着看一整列，数字也不能重复哦。</p>
+      </div>
+      <div class="rule">
+        <div class="n">3</div>
+        <h4>每个小宫格不重复</h4>
+        <p>粗线围起来的小方块（宫）里，数字同样不能重复。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 胜利弹窗 -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="emoji" id="winEmoji">🎉</div>
+    <h2 id="winTitle">太棒啦！</h2>
+    <p id="winMsg">你把这个数独全部填对啦！</p>
+    <div class="stars" id="winStars">⭐⭐⭐</div>
+    <div class="btns">
+      <button class="btn primary" id="winNext">下一题 →</button>
+      <button class="btn" id="winClose">再看看</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="big">看仔细、想清楚，你就是数独小侦探！ 🔍✨</div>
+  <p>数独小侦探 · 家庭自用学习页</p>
+</footer>
+
+<script>
+/* =========================================================
+   数独小侦探 —— 面向 6~10 岁儿童的渐进难度数独
+   难度阶梯：4×4 → 6×6 → 9×9(简单) → 9×9(中等) → 9×9(困难)
+   ========================================================= */
+
+// ---------- 难度定义 ----------
+// N=每边格数, box=宫的大小(行,列), holes=挖空数量, unlocked=默认是否解锁
+const LEVELS = [
+  { id:'4x4',  label:'4×4', sub:'小试身手', N:4, br:2, bc:2, holes:8,  color:'var(--mint)' },
+  { id:'6x6',  label:'6×6', sub:'进阶',     N:6, br:2, bc:3, holes:14, color:'var(--sky)' },
+  { id:'9e',   label:'9×9', sub:'简单',     N:9, br:3, bc:3, holes:34, color:'var(--sun)' },
+  { id:'9m',   label:'9×9', sub:'中等',     N:9, br:3, bc:3, holes:44, color:'var(--grape)' },
+  { id:'9h',   label:'9×9', sub:'挑战',     N:9, br:3, bc:3, holes:52, color:'var(--tomato)' },
+];
+
+// ---------- 全局状态 ----------
+const state = {
+  level: 0,
+  N: 0, br: 0, bc: 0,
+  solution: [],   // 完整解
+  puzzle: [],     // 初始盘面(0=空)
+  grid: [],       // 当前盘面
+  fixed: [],      // 是否固定(题目给的)
+  notes: [],      // 笔记集合(每格是 Set)
+  sel: -1,        // 选中格 index
+  noteMode: false,
+  stars: 0,
+  filled: 0,
+  totalBlanks: 0,
+  startTime: 0,
+  hintUsed: 0,    // 本局使用提示次数
+  locked: {},     // 已解锁的高难度
+};
+
+const boardEl   = document.getElementById('board');
+const numpadEl  = document.getElementById('numpad');
+const levelsEl  = document.getElementById('levels');
+const barEl     = document.getElementById('bar');
+const tips = [
+  '小提示：先找一找哪一行、哪一列、哪个小宫格还<b>只差一个数字</b>，那是最容易下手的地方！',
+  '点一个格子，再点下面的数字，就能填进去啦。填错了可以点“橡皮”擦掉。',
+  '不知道填哪个？点 <b>💡提示</b>，侦探会偷偷告诉你一个正确的数字。',
+  '横着看、竖着看、看小方块——同一行里出现过的数字，这里就不能再出现喽。',
+  '卡住的时候试试 <b>✍️做笔记</b>，把“可能是几”先小小地记在格子里。',
+];
+
+// ---------- 工具：生成完整解 ----------
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// 用回溯法生成一个完整合法解
+function generateSolution(N, br, bc){
+  const g = Array.from({length:N},()=>Array(N).fill(0));
+  const nums = Array.from({length:N},(_,i)=>i+1);
+
+  function boxOk(r,c,v){
+    const r0 = Math.floor(r/br)*br, c0 = Math.floor(c/bc)*bc;
+    for(let i=0;i<br;i++)for(let j=0;j<bc;j++) if(g[r0+i][c0+j]===v) return false;
+    return true;
+  }
+  function canPlace(r,c,v){
+    for(let k=0;k<N;k++){ if(g[r][k]===v||g[k][c]===v) return false; }
+    return boxOk(r,c,v);
+  }
+  // 选“候选最少”的格子(提高生成速度)
+  function findEmpty(){
+    let best=null, bestCount=99;
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      if(g[r][c]!==0) continue;
+      let cnt=0;
+      for(const v of nums) if(canPlace(r,c,v)) cnt++;
+      if(cnt<bestCount){bestCount=cnt;best=[r,c]; if(cnt===0) return [r,c];}
+    }
+    return best;
+  }
+  function solve(){
+    const spot = findEmpty();
+    if(!spot) return true;
+    const [r,c]=spot;
+    for(const v of shuffle(nums.slice())){
+      if(canPlace(r,c,v)){ g[r][c]=v; if(solve()) return true; g[r][c]=0; }
+    }
+    return false;
+  }
+  solve();
+  return g;
+}
+
+// 挖空：从完整解中挖掉一定数量的格子
+function makePuzzle(sol, holes){
+  const N = sol.length;
+  const flat = [];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++) flat.push([r,c]);
+  shuffle(flat);
+  const puz = sol.map(row=>row.slice());
+  const want = Math.min(holes, flat.length);
+  let done = 0;
+  for(const [r,c] of flat){
+    if(done>=want) break;
+    puz[r][c]=0; done++;
+  }
+  return puz;
+}
+
+// ---------- 难度选择 UI ----------
+// 解锁规则：前两档(4×4、6×6)默认开放；此后每通关一档，解锁它的下一档。
+function isLevelUnlocked(i){
+  return i <= 1 || !!state.locked[i];
+}
+function renderLevels(){
+  levelsEl.innerHTML = '';
+  LEVELS.forEach((lv, i)=>{
+    const unlocked = isLevelUnlocked(i);
+    const b = document.createElement('button');
+    b.className = 'lv' + (i===state.level?' on':'') + (unlocked?'':' locked');
+    b.innerHTML = `${lv.label}<small>${lv.sub}</small>`;
+    if(i===state.level) b.style.background = lv.color;
+    b.onclick = ()=>{
+      if(!isLevelUnlocked(i)){ flashTip('先通关前面的关卡，就能解锁这一关啦！'); return; }
+      state.level = i;
+      newGame();
+      renderLevels();
+    };
+    levelsEl.appendChild(b);
+  });
+}
+function unlockNext(idx){
+  if(idx+1 < LEVELS.length) state.locked[idx+1] = true;
+}
+
+// ---------- 新开一局 ----------
+function newGame(){
+  const lv = LEVELS[state.level];
+  state.N = lv.N; state.br = lv.br; state.bc = lv.bc;
+  state.solution = generateSolution(lv.N, lv.br, lv.bc);
+  state.puzzle   = makePuzzle(state.solution, lv.holes);
+  state.grid     = state.puzzle.map(r=>r.slice());
+  state.fixed    = state.puzzle.map(r=>r.map(v=>v!==0));
+  state.notes    = Array.from({length:lv.N},()=>Array.from({length:lv.N},()=>new Set()));
+  state.sel = -1; state.noteMode = false;
+  state.startTime = Date.now();
+  state.hintUsed = 0;
+
+  // 统计空格
+  state.totalBlanks = 0;
+  for(let r=0;r<lv.N;r++)for(let c=0;c<lv.N;c++) if(!state.fixed[r][c]) state.totalBlanks++;
+
+  // 隐藏的“换一题”计数复位
+  buildBoard();
+  buildNumpad();
+  updateStats();
+  setTip(0);
+  document.getElementById('tNote').classList.remove('on');
+}
+
+// ---------- 构建棋盘 DOM ----------
+function buildBoard(){
+  const N = state.N;
+  boardEl.style.setProperty('--n', N);
+  boardEl.innerHTML = '';
+  for(let r=0;r<N;r++){
+    for(let c=0;c<N;c++){
+      const d = document.createElement('div');
+      d.className = 'cell';
+      // 宫的粗线：在宫边界处加边框
+      if(r>0 && r % state.br===0) d.classList.add('bt');
+      if(c>0 && c % state.bc===0) d.classList.add('bl');
+      d.dataset.r = r; d.dataset.c = c;
+      d.dataset.i = r*N+c;
+      d.addEventListener('click', ()=>onCellClick(r,c));
+      boardEl.appendChild(d);
+    }
+  }
+  paintAll();
+}
+
+// ---------- 构建数字键盘 ----------
+function buildNumpad(){
+  const N = state.N;
+  numpadEl.innerHTML = '';
+  for(let v=1; v<=N; v++){
+    const b = document.createElement('button');
+    b.className='num'; b.dataset.v=v;
+    b.innerHTML = `${v}<span class="cnt"></span>`;
+    b.onclick = ()=>placeNumber(v);
+    numpadEl.appendChild(b);
+  }
+  const er = document.createElement('button');
+  er.className='num erase'; er.textContent='⌫';
+  er.title='擦掉';
+  er.onclick = ()=>eraseCell();
+  numpadEl.appendChild(er);
+}
+
+// ---------- 绘制 ----------
+function cellEl(r,c){ return boardEl.children[r*state.N+c]; }
+
+function paintAll(){
+  const N = state.N;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++) paintCell(r,c);
+  // 高亮同数字
+  highlightSame();
+  updateStats();
+}
+
+function paintCell(r,c){
+  const el = cellEl(r,c);
+  const v = state.grid[r][c];
+  el.classList.remove('given','note','sel','peer','same','bad');
+  el.style.fontSize='';
+  if(state.fixed[r][c] || v!==0){
+    el.textContent = v!==0 ? v : '';
+    if(state.fixed[r][c]) el.classList.add('given');
+  } else {
+    const nset = state.notes[r][c];
+    if(nset && nset.size){
+      el.classList.add('note');
+      // 用固定 3 列的小网格排版笔记(9宫) ，小盘直接并列
+      el.innerHTML = noteHTML(nset);
+    } else {
+      el.textContent = '';
+    }
+  }
+}
+
+// 渲染笔记：9宫用 3×3 小格，其它直接排
+function noteHTML(set){
+  const N = state.N;
+  if(N===9){
+    let html='<div style="display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;place-items:center;gap:0;">';
+    for(let v=1;v<=9;v++) html += `<span style="opacity:${set.has(v)?1:.12};font-size:.5em;">${v}</span>`;
+    html+='</div>';
+    return html;
+  }
+  return [...set].sort((a,b)=>a-b).join(' ');
+}
+
+// 高亮：选中格、同行同列同宫、同数字
+function clearHighlights(){
+  for(const el of boardEl.children) el.classList.remove('sel','peer','same','bad');
+}
+function highlightSame(){
+  clearHighlights();
+  if(state.sel<0) return;
+  const N=state.N;
+  const sr = Math.floor(state.sel/N), sc = state.sel%N;
+  const sv = state.grid[sr][sc];
+  const br=state.br, bc=state.bc;
+  const br0=Math.floor(sr/br)*br, bc0=Math.floor(sc/bc)*bc;
+
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const el=cellEl(r,c);
+    const inPeer = (r===sr)||(c===sc)||(r>=br0&&r<br0+br&&c>=bc0&&c<bc0+bc);
+    if(inPeer) el.classList.add('peer');
+    if(sv!==0 && state.grid[r][c]===sv) el.classList.add('same');
+  }
+  cellEl(sr,sc).classList.add('sel');
+}
+
+// ---------- 交互 ----------
+function onCellClick(r,c){
+  if(state.fixed[r][c]){ state.sel = r*state.N+c; highlightSame(); return; }
+  state.sel = r*state.N+c;
+  highlightSame();
+  // 移动端直接点格子若已有数字，点键盘覆盖
+}
+
+function placeNumber(v){
+  if(state.noteMode){ addNote(v); return; }
+  if(state.sel<0){ flashTip('先点一个空格子，再点数字哦～'); return; }
+  const N=state.N, r=Math.floor(state.sel/N), c=state.sel%N;
+  if(state.fixed[r][c]){ flashTip('这个是题目给好的数字，不能改哦。'); return; }
+
+  // 填数
+  const prev = state.grid[r][c];
+  state.grid[r][c] = v;
+  state.notes[r][c].clear();
+  const el = cellEl(r,c);
+  el.classList.add('just');
+  setTimeout(()=>el.classList.remove('just'), 300);
+
+  const conflicts = checkConflictsAt(r,c,v);
+  if(conflicts>0){
+    // 冲突：闪红提示，但先保留数字让孩子自己判断(不强制)
+    el.classList.add('bad');
+    setTimeout(()=>el.classList.remove('bad'), 600);
+    flashTip(`咦，这一行/列/宫里已经有 <b>${v}</b> 啦，再看看？`);
+  }
+
+  paintAll();
+  // 快照下“自动检查”是否全部正确完填
+  checkWin(false);
+}
+
+function addNote(v){
+  if(state.sel<0){ flashTip('先点一个空格子，再点数字做笔记哦～'); return; }
+  const N=state.N, r=Math.floor(state.sel/N), c=state.sel%N;
+  if(state.fixed[r][c] || state.grid[r][c]!==0) return;
+  const set = state.notes[r][c];
+  if(set.has(v)) set.delete(v); else set.add(v);
+  paintCell(r,c);
+  highlightSame();
+}
+
+function eraseCell(){
+  if(state.sel<0) return;
+  const N=state.N, r=Math.floor(state.sel/N), c=state.sel%N;
+  if(state.fixed[r][c]) return;
+  state.grid[r][c]=0;
+  state.notes[r][c].clear();
+  paintCell(r,c);
+  highlightSame();
+  updateStats();
+}
+
+// 统计某格与同行/列/宫的冲突数
+function checkConflictsAt(r,c,v){
+  const N=state.N, br=state.br, bc=state.bc;
+  let count=0;
+  for(let k=0;k<N;k++){
+    if(k!==c && state.grid[r][k]===v) count++;
+    if(k!==r && state.grid[k][c]===v) count++;
+  }
+  const r0=Math.floor(r/br)*br, c0=Math.floor(c/bc)*bc;
+  for(let i=0;i<br;i++)for(let j=0;j<bc;j++){
+    const rr=r0+i, cc=c0+j;
+    if((rr!==r||cc!==c) && state.grid[rr][cc]===v) count++;
+  }
+  return count;
+}
+
+// ---------- 提示 ----------
+document.getElementById('tHint').onclick = ()=>{
+  // 找一个空且错误(或空)的格子，填入正确解
+  const N=state.N;
+  let target = null;
+  // 优先：当前选中格如果空，就提示它
+  if(state.sel>=0){
+    const r=Math.floor(state.sel/N), c=state.sel%N;
+    if(!state.fixed[r][c] && state.grid[r][c]!==state.solution[r][c]) target=[r,c];
+  }
+  if(!target){
+    const blanks=[];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      if(!state.fixed[r][c] && state.grid[r][c]!==state.solution[r][c]) blanks.push([r,c]);
+    }
+    if(blanks.length===0){ flashTip('已经没有空着的格子啦，检查一下答案吧！'); return; }
+    target = blanks[Math.floor(Math.random()*blanks.length)];
+  }
+  const [r,c]=target;
+  state.hintUsed++;
+  state.grid[r][c]=state.solution[r][c];
+  state.notes[r][c].clear();
+  state.sel = r*N+c;
+  const el=cellEl(r,c);
+  el.classList.add('hintpop');
+  setTimeout(()=>el.classList.remove('hintpop'),400);
+  paintAll();
+  checkWin(false);
+};
+
+// ---------- 检查 ----------
+document.getElementById('tCheck').onclick = ()=>{
+  // 找出所有“违反规则”的格子(同行/列/宫里重复)，标红闪一下。
+  // 用规则判断而不是对照唯一解，合法解就不会被误标红。
+  const N=state.N, br=state.br, bc=state.bc;
+  let wrong=0, blank=0;
+  const bad = new Set();
+  for(let r=0;r<N;r++){
+    const seen={};
+    for(let c=0;c<N;c++){ const v=state.grid[r][c]; if(!v)continue; if(seen[v]){bad.add(r*N+c);bad.add(seen[v]-1);} else seen[v]=r*N+c+1; }
+  }
+  for(let c=0;c<N;c++){
+    const seen={};
+    for(let r=0;r<N;r++){ const v=state.grid[r][c]; if(!v)continue; const idx=r*N+c; if(seen[v]){bad.add(idx);bad.add(seen[v]-1);} else seen[v]=idx+1; }
+  }
+  for(let r0=0;r0<N;r0+=br)for(let c0=0;c0<N;c0+=bc){
+    const seen={};
+    for(let i=0;i<br;i++)for(let j=0;j<bc;j++){ const r=r0+i,c=c0+j,v=state.grid[r][c]; if(!v)continue; const idx=r*N+c; if(seen[v]){bad.add(idx);bad.add(seen[v]-1);} else seen[v]=idx+1; }
+  }
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(state.fixed[r][c]) continue;
+    if(state.grid[r][c]===0){ blank++; continue; }
+    if(bad.has(r*N+c)){
+      wrong++;
+      const el=cellEl(r,c);
+      el.classList.add('bad');
+      setTimeout(()=>el.classList.remove('bad'),900);
+    }
+  }
+  if(isSolved()){ checkWin(true); return; }
+  if(wrong===0){ flashTip(`目前填的都对啦！还剩 <b>${blank}</b> 个空格，继续加油～`); }
+  else { flashTip(`有 <b>${wrong}</b> 个数字重复啦，红色闪一下的地方要再看看哦。`); }
+};
+
+// ---------- 笔记模式 ----------
+document.getElementById('tNote').onclick = function(){
+  state.noteMode = !state.noteMode;
+  this.classList.toggle('on', state.noteMode);
+  flashTip(state.noteMode ? '笔记模式开启：点数字只会记下“可能”。' : '笔记模式关闭：点数字就是正式填进去啦。');
+};
+
+// ---------- 换一题 ----------
+document.getElementById('tNew').onclick = ()=>{ newGame(); };
+
+// ---------- 胜利判定 ----------
+// 对小朋友最友好的标准：满盘且每一行/列/宫都没有重复，就算赢。
+// 不强制匹配出题时的唯一解——否则孩子给出另一个合法解会被误判为错。
+function isSolved(){
+  const N=state.N, br=state.br, bc=state.bc;
+  // 必须填满
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(state.grid[r][c]===0) return false;
+  // 行
+  for(let r=0;r<N;r++){ const s=new Set(); for(let c=0;c<N;c++){ if(s.has(state.grid[r][c])) return false; s.add(state.grid[r][c]); } }
+  // 列
+  for(let c=0;c<N;c++){ const s=new Set(); for(let r=0;r<N;r++){ if(s.has(state.grid[r][c])) return false; s.add(state.grid[r][c]); } }
+  // 宫
+  for(let r0=0;r0<N;r0+=br)for(let c0=0;c0<N;c0+=bc){
+    const s=new Set();
+    for(let i=0;i<br;i++)for(let j=0;j<bc;j++){ const v=state.grid[r0+i][c0+j]; if(s.has(v)) return false; s.add(v); }
+  }
+  return true;
+}
+
+function checkWin(manual){
+  if(isSolved()){ showWin(); }
+}
+
+function showWin(){
+  const lv = LEVELS[state.level];
+  // 星星：无提示通关 3 星，用了提示/检查扣星(简单判断)
+  const used = state.hintUsed;
+  let stars = 3;
+  if(used>0) stars = Math.max(1, 3 - Math.min(2, used));
+  state.stars += stars;
+
+  // 解锁下一关
+  unlockNext(state.level);
+
+  document.getElementById('winStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  const msgs = ['你把这个数独全部填对啦！','推理得又准又快，真厉害！','又一个数独被你破解啦！'];
+  document.getElementById('winMsg').textContent = msgs[Math.floor(Math.random()*msgs.length)];
+  // 最后一大关
+  const last = state.level === LEVELS.length-1;
+  document.getElementById('winNext').textContent = last ? '再来一局 ↻' : (state.level+1<LEVELS.length && state.locked[state.level+1] ? '挑战下一关 →' : '下一题 →');
+
+  document.getElementById('modal').classList.add('show');
+  launchConfetti();
+  updateStats();
+  renderLevels();
+}
+
+document.getElementById('winClose').onclick = ()=>{
+  document.getElementById('modal').classList.remove('show');
+};
+document.getElementById('winNext').onclick = ()=>{
+  document.getElementById('modal').classList.remove('show');
+  // 如果下一关已解锁，直接切过去
+  if(state.level+1 < LEVELS.length && state.locked[state.level+1]){
+    state.level++;
+    renderLevels();
+  }
+  newGame();
+};
+
+// ---------- 统计刷新 ----------
+function updateStats(){
+  const N=state.N;
+  let filled=0,total=N*N;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(state.grid[r][c]!==0) filled++;
+  document.getElementById('stLevel').textContent = `${N}×${N}`;
+  document.getElementById('stFilled').textContent = `${filled}/${total}`;
+  document.getElementById('stStars').textContent = state.stars;
+  const pct = Math.round((filled/total)*100);
+  barEl.style.width = pct + '%';
+
+  // 数字键盘计数：显示每数字已填次数，填满 N 次则变灰
+  const counts = {};
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){ const v=state.grid[r][c]; if(v){counts[v]=(counts[v]||0)+1;} }
+  numpadEl.querySelectorAll('.num[data-v]').forEach(btn=>{
+    const v=+btn.dataset.v;
+    const cnt = counts[v]||0;
+    const span = btn.querySelector('.cnt');
+    if(span) span.textContent = cnt>0 ? cnt : '';
+    btn.classList.toggle('done', cnt>=N);
+  });
+}
+
+// ---------- 提示文案 ----------
+let tipTimer=null;
+function setTip(i){
+  const el=document.getElementById('tip');
+  el.innerHTML = tips[i % tips.length];
+}
+function flashTip(html){
+  const el=document.getElementById('tip');
+  el.innerHTML = html;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(()=>{ setTip(Math.floor(Math.random()*tips.length)); }, 3200);
+}
+
+// ---------- 撒花 ----------
+function launchConfetti(){
+  const colors = ['#FF5B4A','#FFC53D','#2FC79A','#4E9CFF','#A374FF','#FF8FB1'];
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (1.6+Math.random()*1.8)+'s';
+    c.style.animationDelay = (Math.random()*.5)+'s';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    if(Math.random()>.5) c.style.borderRadius='50%';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3600);
+  }
+}
+
+// ---------- 键盘操作 ----------
+document.addEventListener('keydown', e=>{
+  const N=state.N;
+  if(e.key>='1'&&e.key<=String(N)){
+    placeNumber(+e.key);
+  } else if(e.key==='Backspace'||e.key==='Delete'){
+    eraseCell();
+  } else if(state.sel>=0){
+    const r=Math.floor(state.sel/N), c=state.sel%N;
+    let nr=r,nc=c;
+    if(e.key==='ArrowUp') nr=Math.max(0,r-1);
+    if(e.key==='ArrowDown') nr=Math.min(N-1,r+1);
+    if(e.key==='ArrowLeft') nc=Math.max(0,c-1);
+    if(e.key==='ArrowRight') nc=Math.min(N-1,c+1);
+    if(nr!==r||nc!==c){ state.sel=nr*N+nc; highlightSame(); e.preventDefault(); }
+  }
+});
+
+// ---------- 启动 ----------
+renderLevels();
+newGame();
+</script>
+</body>
+</html>
