@@ -186,20 +186,26 @@ h1 .hl::after{
 
 /* 数字键盘 */
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.numpad.n9{grid-template-columns:repeat(3,1fr);}
 .num{
   font-family:var(--font-num);font-size:26px;font-weight:600;cursor:pointer;
-  aspect-ratio:1/1;border:2.5px solid var(--ink);border-radius:16px;background:#fff;color:var(--sky);
-  box-shadow:3px 3px 0 var(--ink);transition:transform .1s, box-shadow .1s, background .1s;
-  display:grid;place-items:center;position:relative;
+  aspect-ratio:1/1;border:2.5px solid var(--ink);border-radius:16px;
+  background:var(--kc,#fff);color:#fff;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s, filter .12s;
+  display:grid;place-items:center;position:relative;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
 }
-.num:hover{background:#F0F7FF;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);}
-.num:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
-.num.done{opacity:.32;pointer-events:none;background:#EAF2FF;}
-.num.erase{font-size:18px;background:var(--bubble);color:#fff;}
+/* 数字键顶部一道高光，糖果质感 */
+.num::before{
+  content:"";position:absolute;left:8%;right:8%;top:5px;height:34%;
+  background:rgba(255,255,255,.34);border-radius:10px;pointer-events:none;
+}
+.num:hover{transform:translate(-1px,-2px) scale(1.03);box-shadow:5px 6px 0 var(--ink);filter:saturate(1.1);}
+.num:active,.num.press{transform:translate(1px,2px) scale(.9);box-shadow:1px 1px 0 var(--ink);}
+.num.done{filter:grayscale(.65) brightness(.98);opacity:.4;pointer-events:none;}
+.num.erase{font-size:18px;background:var(--bubble);}
 /* 擦除键单独占满一整行，视觉更稳、手指更好点 */
 .numpad .num.erase{grid-column:1 / -1;aspect-ratio:auto;padding:12px 0;}
-.num .cnt{position:absolute;right:5px;bottom:2px;font-size:11px;font-family:var(--font-body);opacity:.55;font-weight:400;}
+.num .cnt{position:absolute;right:6px;bottom:2px;font-size:11px;font-family:var(--font-body);opacity:.8;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 1px 0 rgba(0,0,0,.15);}
 
 /* 工具栏 */
 .tools{display:flex;gap:8px;flex-wrap:wrap;}
@@ -213,6 +219,32 @@ h1 .hl::after{
 .tool .ic{font-size:18px;}
 .tool.on{background:var(--mint);color:#fff;}
 .tool.hint{background:var(--sun);}
+
+/* ---------- 徽章墙 ---------- */
+.badges-sec{margin:26px 0 6px;max-width:900px;margin-left:auto;margin-right:auto;}
+.badges-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:0 4px;}
+.badges-head h2{font-family:var(--font-display);font-size:clamp(22px,5vw,30px);letter-spacing:2px;}
+.badges-head .progress-txt{font-size:14px;opacity:.7;margin-left:auto;}
+.badge-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;
+  background:#fff;border:var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow-sm);
+}
+.badge{
+  text-align:center;padding:12px 6px;border-radius:16px;border:2px dashed rgba(42,33,28,.28);
+  background:var(--paper);transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  position:relative;filter:grayscale(1) opacity(.5);
+}
+.badge.earned{filter:none;border-style:solid;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;}
+.badge.earned:hover{transform:translateY(-3px) rotate(-1.5deg);}
+.badge .ic{font-size:38px;line-height:1;display:block;filter:drop-shadow(0 2px 0 rgba(42,33,28,.15));}
+.badge .nm{font-family:var(--font-display);font-size:13px;margin-top:6px;line-height:1.2;}
+.badge .ds{font-size:11px;opacity:.62;margin-top:2px;line-height:1.3;}
+.badge.earned .ic{animation:badgePop .5s;}
+@keyframes badgePop{0%{transform:scale(.5) rotate(-20deg);}60%{transform:scale(1.2) rotate(8deg);}100%{transform:scale(1);}}
+/* 新获得的徽章闪一下金光 */
+.badge.fresh{animation:badgeGlow 1.6s ease;}
+@keyframes badgeGlow{0%,100%{box-shadow:3px 3px 0 var(--ink);}50%{box-shadow:3px 3px 0 var(--ink), 0 0 0 6px rgba(255,197,61,.55);}}
+.badges-reset{font-size:12px;opacity:.55;text-decoration:underline;cursor:pointer;background:none;border:0;color:var(--ink);font-family:var(--font-body);}
 
 /* 进度 */
 .progress{height:16px;background:var(--paper-2);border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:4px;}
@@ -328,6 +360,15 @@ footer p{font-size:13px;opacity:.7;margin-top:8px;}
     </div>
   </section>
 
+  <section class="badges-sec" id="badges">
+    <div class="badges-head">
+      <h2>🏅 我的徽章墙</h2>
+      <span class="progress-txt" id="badgeProgress">已收集 0 / 0</span>
+      <button class="badges-reset" id="resetProgress" title="清空全部进度">重置进度</button>
+    </div>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </section>
+
   <section id="howto" class="howto">
     <h2>数独是怎么玩的呀？</h2>
     <div class="rules">
@@ -356,6 +397,7 @@ footer p{font-size:13px;opacity:.7;margin-top:8px;}
     <div class="emoji" id="winEmoji">🎉</div>
     <h2 id="winTitle">太棒啦！</h2>
     <p id="winMsg">你把这个数独全部填对啦！</p>
+    <p id="winBadge" style="display:none;font-size:14px;color:var(--grape);font-weight:600;margin-top:2px;"></p>
     <div class="stars" id="winStars">⭐⭐⭐</div>
     <div class="btns">
       <button class="btn primary" id="winNext">下一题 →</button>
@@ -385,7 +427,64 @@ const LEVELS = [
   { id:'9h',   label:'9×9', sub:'挑战',     N:9, br:3, bc:3, holes:52, color:'var(--tomato)' },
 ];
 
-// ---------- 全局状态 ----------
+// ---------- 数字糖果色（1~9） ----------
+const NUM_COLORS = ['#FF6B57','#FFB13B','#2FC79A','#4E9CFF','#A374FF',
+                    '#FF8FB1','#22B8CF','#8C6BFF','#F06595'];
+
+// ---------- 本地存档（刷新/隔天都不丢，除非清缓存或换设备）----------
+const SAVE_KEY = 'sudoku_detective_v1';
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    return (d && typeof d==='object') ? d : null;
+  }catch(e){ return null; }   // 隐私模式/禁用存储时静默降级
+}
+function writeSave(data){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(data)); }catch(e){}
+}
+// 持久化的进度模型，单独一份，和运行时 state 分开
+const progress = {
+  stars: 0,
+  wins: 0,                       // 累计通关数
+  winsByLevel: {},               // 每档通关次数
+  unlocked: {},                  // 已解锁档位
+  badges: {},                    // 已获得徽章 id -> true
+  noHintWins: 0,                 // 无提示通关次数
+  perfect9: 0,                   // 9×9 全三星次数
+  lastWinDate: null,
+};
+function loadProgress(){
+  const d = loadSave();
+  if(d){
+    progress.stars       = d.stars||0;
+    progress.wins        = d.wins||0;
+    progress.winsByLevel = d.winsByLevel||{};
+    progress.unlocked    = d.unlocked||{};
+    progress.badges      = d.badges||{};
+    progress.noHintWins  = d.noHintWins||0;
+    progress.perfect9    = d.perfect9||0;
+    progress.lastWinDate = d.lastWinDate||null;
+  }
+}
+function saveProgress(){ writeSave(progress); }
+
+// ---------- 徽章定义（按难度递进）----------
+const BADGES = [
+  { id:'first',    ic:'🌱', nm:'第一颗种子', ds:'完成第 1 个数独' },
+  { id:'wins5',    ic:'🌿', nm:'小小侦探',   ds:'累计通关 5 次' },
+  { id:'wins15',   ic:'🌳', nm:'推理达人',   ds:'累计通关 15 次' },
+  { id:'lv4',      ic:'🟩', nm:'入门毕业',   ds:'通关 4×4' },
+  { id:'lv6',      ic:'🔷', nm:'六宫过关',   ds:'通关 6×6' },
+  { id:'lv9',      ic:'🔟', nm:'九宫挑战',   ds:'通关 9×9 任意一档' },
+  { id:'nohint',   ic:'🧠', nm:'独立推理',   ds:'不用提示通关 1 次' },
+  { id:'nohint5',  ic:'💎', nm:'全靠自己',   ds:'不用提示通关 5 次' },
+  { id:'perfect9', ic:'🏆', nm:'九宫三星',   ds:'9×9 拿满 3 星' },
+  { id:'alllv',    ic:'👑', nm:'全关卡通关', ds:'5 档难度都通关过' },
+  { id:'stars30',  ic:'⭐', nm:'星星收藏家', ds:'累计收集 30 颗星' },
+  { id:'stars100', ic:'🌟', nm:'星光满满',   ds:'累计收集 100 颗星' },
+];
 const state = {
   level: 0,
   N: 0, br: 0, bc: 0,
@@ -396,12 +495,10 @@ const state = {
   notes: [],      // 笔记集合(每格是 Set)
   sel: -1,        // 选中格 index
   noteMode: false,
-  stars: 0,
   filled: 0,
   totalBlanks: 0,
   startTime: 0,
   hintUsed: 0,    // 本局使用提示次数
-  locked: {},     // 已解锁的高难度
 };
 
 const boardEl   = document.getElementById('board');
@@ -477,9 +574,9 @@ function makePuzzle(sol, holes){
 }
 
 // ---------- 难度选择 UI ----------
-// 解锁规则：前两档(4×4、6×6)默认开放；此后每通关一档，解锁它的下一档。
+// 解锁规则：前两档(4×4、6×6)默认开放；此后每通关一档，解锁它的下一档。解锁状态持久化。
 function isLevelUnlocked(i){
-  return i <= 1 || !!state.locked[i];
+  return i <= 1 || !!progress.unlocked[i];
 }
 function renderLevels(){
   levelsEl.innerHTML = '';
@@ -499,7 +596,7 @@ function renderLevels(){
   });
 }
 function unlockNext(idx){
-  if(idx+1 < LEVELS.length) state.locked[idx+1] = true;
+  if(idx+1 < LEVELS.length){ progress.unlocked[idx+1] = true; saveProgress(); }
 }
 
 // ---------- 新开一局 ----------
@@ -555,15 +652,23 @@ function buildNumpad(){
   for(let v=1; v<=N; v++){
     const b = document.createElement('button');
     b.className='num'; b.dataset.v=v;
+    b.style.setProperty('--kc', NUM_COLORS[(v-1) % NUM_COLORS.length]);
     b.innerHTML = `${v}<span class="cnt"></span>`;
-    b.onclick = ()=>placeNumber(v);
+    b.onclick = ()=>{ pressAnim(b); placeNumber(v); };
     numpadEl.appendChild(b);
   }
   const er = document.createElement('button');
   er.className='num erase'; er.textContent='⌫';
   er.title='擦掉';
-  er.onclick = ()=>eraseCell();
+  er.onclick = ()=>{ pressAnim(er); eraseCell(); };
   numpadEl.appendChild(er);
+}
+// 选中时的弹压动画（同时兼容键盘输入）
+function pressAnim(el){
+  el.classList.remove('press');
+  void el.offsetWidth;   // 强制回流以重启动画
+  el.classList.add('press');
+  setTimeout(()=>el.classList.remove('press'), 160);
 }
 
 // ---------- 绘制 ----------
@@ -802,26 +907,46 @@ function checkWin(manual){
 
 function showWin(){
   const lv = LEVELS[state.level];
-  // 星星：无提示通关 3 星，用了提示/检查扣星(简单判断)
+  // 星星：无提示通关 3 星，用了提示扣星
   const used = state.hintUsed;
   let stars = 3;
   if(used>0) stars = Math.max(1, 3 - Math.min(2, used));
-  state.stars += stars;
 
-  // 解锁下一关
+  // ----- 持久化进度 -----
+  progress.stars += stars;
+  progress.wins  += 1;
+  progress.winsByLevel[state.level] = (progress.winsByLevel[state.level]||0)+1;
+  if(used===0) progress.noHintWins += 1;
+  if(state.N===9 && stars===3) progress.perfect9 += 1;
+  progress.lastWinDate = new Date().toISOString().slice(0,10);
+
+  // 解锁下一关（写盘）
   unlockNext(state.level);
+
+  // ----- 结算徽章：找出这次新获得的 -----
+  const fresh = evaluateBadges();
+  saveProgress();
 
   document.getElementById('winStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
   const msgs = ['你把这个数独全部填对啦！','推理得又准又快，真厉害！','又一个数独被你破解啦！'];
   document.getElementById('winMsg').textContent = msgs[Math.floor(Math.random()*msgs.length)];
+
+  // 若获得新徽章，在弹窗里加一行小提示
+  const extra = document.getElementById('winBadge');
+  if(fresh.length){
+    extra.style.display='block';
+    extra.innerHTML = '🎁 获得新徽章：' + fresh.map(b=>`${b.ic} <b>${b.nm}</b>`).join('、');
+  } else { extra.style.display='none'; extra.innerHTML=''; }
+
   // 最后一大关
   const last = state.level === LEVELS.length-1;
-  document.getElementById('winNext').textContent = last ? '再来一局 ↻' : (state.level+1<LEVELS.length && state.locked[state.level+1] ? '挑战下一关 →' : '下一题 →');
+  document.getElementById('winNext').textContent = last ? '再来一局 ↻' : (state.level+1<LEVELS.length && isLevelUnlocked(state.level+1) ? '挑战下一关 →' : '下一题 →');
 
   document.getElementById('modal').classList.add('show');
   launchConfetti();
   updateStats();
   renderLevels();
+  renderBadges(fresh.map(b=>b.id));
 }
 
 document.getElementById('winClose').onclick = ()=>{
@@ -830,12 +955,59 @@ document.getElementById('winClose').onclick = ()=>{
 document.getElementById('winNext').onclick = ()=>{
   document.getElementById('modal').classList.remove('show');
   // 如果下一关已解锁，直接切过去
-  if(state.level+1 < LEVELS.length && state.locked[state.level+1]){
+  if(state.level+1 < LEVELS.length && isLevelUnlocked(state.level+1)){
     state.level++;
     renderLevels();
   }
   newGame();
 };
+
+// ---------- 徽章结算 ----------
+// 返回本次新获得（此前没有）的徽章数组，并写入 progress.badges
+function evaluateBadges(){
+  const gotAllLevels = LEVELS.every((_,i)=> (progress.winsByLevel[i]||0) > 0);
+  const cond = {
+    first:    progress.wins >= 1,
+    wins5:    progress.wins >= 5,
+    wins15:   progress.wins >= 15,
+    lv4:      (progress.winsByLevel[0]||0) >= 1,
+    lv6:      (progress.winsByLevel[1]||0) >= 1,
+    lv9:      (progress.winsByLevel[2]||0) >= 1 || (progress.winsByLevel[3]||0) >= 1 || (progress.winsByLevel[4]||0) >= 1,
+    nohint:   progress.noHintWins >= 1,
+    nohint5:  progress.noHintWins >= 5,
+    perfect9: progress.perfect9 >= 1,
+    alllv:    gotAllLevels,
+    stars30:  progress.stars >= 30,
+    stars100: progress.stars >= 100,
+  };
+  const fresh = [];
+  for(const b of BADGES){
+    if(cond[b.id] && !progress.badges[b.id]){
+      progress.badges[b.id] = true;
+      fresh.push(b);
+    }
+  }
+  return fresh;
+}
+
+// ---------- 徽章墙渲染 ----------
+function renderBadges(freshIds){
+  const grid = document.getElementById('badgeGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  let earned = 0;
+  for(const b of BADGES){
+    const has = !!progress.badges[b.id];
+    if(has) earned++;
+    const d = document.createElement('div');
+    d.className = 'badge' + (has?' earned':'') + (freshIds && freshIds.includes(b.id)?' fresh':'');
+    d.innerHTML = `<span class="ic">${b.ic}</span><div class="nm">${b.nm}</div><div class="ds">${has?b.ds:'未获得'}</div>`;
+    if(!has) d.title = '如何获得：' + b.ds;
+    grid.appendChild(d);
+  }
+  const txt = document.getElementById('badgeProgress');
+  if(txt) txt.textContent = `已收集 ${earned} / ${BADGES.length}`;
+}
 
 // ---------- 统计刷新 ----------
 function updateStats(){
@@ -844,7 +1016,7 @@ function updateStats(){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++) if(state.grid[r][c]!==0) filled++;
   document.getElementById('stLevel').textContent = `${N}×${N}`;
   document.getElementById('stFilled').textContent = `${filled}/${total}`;
-  document.getElementById('stStars').textContent = state.stars;
+  document.getElementById('stStars').textContent = progress.stars;
   const pct = Math.round((filled/total)*100);
   barEl.style.width = pct + '%';
 
@@ -909,8 +1081,22 @@ document.addEventListener('keydown', e=>{
 });
 
 // ---------- 启动 ----------
+loadProgress();
 renderLevels();
+renderBadges([]);
 newGame();
+
+// ---------- 重置进度 ----------
+document.getElementById('resetProgress').onclick = ()=>{
+  if(!confirm('确定要清空所有进度吗？星星和徽章都会归零哦。')) return;
+  progress.stars=0; progress.wins=0; progress.winsByLevel={}; progress.unlocked={};
+  progress.badges={}; progress.noHintWins=0; progress.perfect9=0; progress.lastWinDate=null;
+  saveProgress();
+  renderBadges([]);
+  renderLevels();
+  updateStats();
+  flashTip('进度已清空，从头再来吧！');
+};
 </script>
 </body>
 </html>
